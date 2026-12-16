@@ -1,0 +1,50 @@
+# Build log
+
+## Day 1 — 2026-12-16
+**Hours worked:** <!-- TODO: your real hours -->
+**Shipped today:** Price and benchmark catalog for 7 providers, cost engine, plain-English intake with validation, report page with link preview, lead capture, rate limits and spend cap, 38 tests, CI workflow, first drafts of the documents, a demo video, and the first deployment with Gemini and Neon.
+**Learned:** Several providers already cache repeated prompts automatically, so "turn on caching" is often not a saving at all. Together limits its batch discount to audio models, and Groq does not combine batch and cache discounts.
+**Stuck on:** Where "good enough" begins. A cutoff of 25 on the Intelligence Index let GPT-6 Luna replace a frontier model for chat, although its score drops from 28 to 10 at low effort. Raised the cutoff to 35 for chat and RAG.
+**Tomorrow:** Book customer conversations.
+
+Assumptions made today:
+
+- Groq sells its Llama models through sales only, so the open-weight models are ones with public prices on Together and Groq.
+- DeepSeek has no batch discount. Its half-price off-peak hours are treated as the discount for work that can wait.
+- Meterline's 20% applies to every provider's list price, after the other changes.
+- "Save the report" means emailing the link. The report itself is saved as soon as it is created, so that it has a URL.
+
+## Day 2 — 2026-12-17
+**Hours worked:**
+**Shipped today:**
+**Learned:**
+**Stuck on:**
+**Tomorrow:**
+
+## Day 3 — 2026-12-18
+**Hours worked:**
+**Shipped today:**
+**Learned:**
+**Stuck on:**
+**Tomorrow:**
+
+## Day 4 — 2026-12-19
+**Hours worked:**
+**Shipped today:**
+**Learned:**
+**Stuck on:**
+**Tomorrow:**
+
+## Day 5 — 2026-12-20
+**Hours worked:**
+**Shipped today:**
+**Learned:**
+**Stuck on:**
+**Tomorrow:**
+
+## Day 6 — 2026-12-21
+**Hours worked:**
+**Shipped today:**
+**Learned:**
+**Stuck on:**
+**Tomorrow:**
