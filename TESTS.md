@@ -50,6 +50,14 @@ These run against an embedded Postgres, so they test the real SQL.
 | never lets configuration raise the cap above $5 | Clamp, and bad values |
 | blocks a key after its limit without affecting others | Rate limiting |
 
+## `tests/events.test.ts`: usage events
+
+| Test | What it covers |
+| --- | --- |
+| separates shared reports, other sites, and direct visits | Where visitors come from |
+| refuses events that carry anything extra, such as an email | No personal data |
+| stores bands that line up with the report's $50 and $1,000 thresholds | Exact bills are not stored |
+
 ## `tests/docs.test.ts`: documents match the code
 
 | Test | What it covers |

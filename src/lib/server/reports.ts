@@ -12,16 +12,17 @@ export interface SavedReport {
   pricesCheckedOn: string;
 }
 
-export async function saveReport(workload: Workload): Promise<string> {
+export async function saveReport(workload: Workload): Promise<{ id: string; report: Report }> {
   const db = await getDb();
   const id = randomBytes(9).toString("base64url");
+  const report = buildReport(workload);
   await db.query("insert into reports (id, workload, result, prices_checked_on) values ($1, $2, $3, $4)", [
     id,
     JSON.stringify(workload),
-    JSON.stringify(buildReport(workload)),
+    JSON.stringify(report),
     CHECKED_ON,
   ]);
-  return id;
+  return { id, report };
 }
 
 /** The result is stored, not recomputed, so a shared link keeps the numbers people saw. */

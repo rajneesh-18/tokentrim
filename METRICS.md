@@ -19,14 +19,14 @@ It has a weakness: it goes up if we inflate savings. So I would watch one check 
 Five events, with no personal data:
 
 1. `form_started`, with where the visitor came from
-2. `intake_result`: worked, invalid, timed out, or capped
+2. `intake_result`: worked, invalid, unavailable, or capped
 3. `report_created`, with spend band, savings band, and the shared report that led here, if any
 4. `lead_submitted`, with its kind
 5. `estimate_edited`, with the field name
 
 The last one is the least obvious and the most useful. If people always correct our guess for input tokens, the default in the prompt is wrong, and so is every report where nobody corrected it.
 
-None of these are built yet. Reports and leads are already in the database, so the North Star can be counted with one query today.
+These were added on day 2. Amounts are stored in bands and the referrer as a host name only. The North Star is one query: count `report_created` events where savings are over $1,000.
 
 ## What would change my direction
 

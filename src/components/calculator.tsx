@@ -4,18 +4,20 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { PROVIDERS, type ProviderId } from "@/lib/catalog/models";
 import { TASKS } from "@/lib/catalog/tiers";
+import { visitSource } from "@/lib/events";
 import { MAX_DESCRIPTION, type IntakeLine } from "@/lib/intake/schema";
 import { MAX_LINES, workloadSchema } from "@/lib/workload";
 import { newItem, updateDraft, useDraft, type DraftItem } from "./draft-store";
 import { LineEditor } from "./line-editor";
+import { track } from "./track";
 
 const EXAMPLE =
   "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets.";
 
-async function post<T>(url: string, body: unknown): Promise<T> {
+async function post<T>(url: string, body: unknown, extra: Record<string, string> = {}): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...extra }, body: JSON.stringify(body) });
   } catch {
     throw new Error("We could not reach the server. Check your connection and try again.");
   }
@@ -33,6 +35,13 @@ export function Calculator() {
   const [formError, setFormError] = useState("");
   const [errors, setErrors] = useState<ReadonlySet<string>>(new Set());
   const review = useRef<HTMLHeadingElement>(null);
+  const started = useRef(false);
+
+  function markStarted() {
+    if (started.current) return;
+    started.current = true;
+    track(visitSource(location.search, document.referrer, location.hostname));
+  }
 
   async function readDescription(event: React.FormEvent) {
     event.preventDefault();
@@ -74,7 +83,9 @@ export function Calculator() {
     setFormError("");
     setBusy("report");
     try {
-      const { id } = await post<{ id: string }>("/api/reports", parsed.data);
+      const { id } = await post<{ id: string }>("/api/reports", parsed.data, {
+        "x-from-report": new URLSearchParams(location.search).get("from") ?? "",
+      });
       router.push(`/r/${id}`);
     } catch (e) {
       setFormError(message(e));
@@ -91,7 +102,7 @@ export function Calculator() {
     }));
 
   return (
-    <>
+    <div onInput={markStarted} onClick={markStarted}>
       <form className="panel stack" onSubmit={readDescription}>
         <div className="field">
           <label htmlFor="description"><h2>Describe what you run</h2></label>
@@ -151,6 +162,6 @@ export function Calculator() {
           <p className="muted small">No login. We store the numbers above, not your description, at a link only you have until you share it.</p>
         </div>
       </form>
-    </>
+    </div>
   );
 }

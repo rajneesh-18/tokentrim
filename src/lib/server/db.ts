@@ -34,6 +34,12 @@ export const SCHEMA = [
     day date primary key,
     reserved_usd numeric not null
   )`,
+  `create table if not exists events (
+    id bigint generated always as identity primary key,
+    name text not null,
+    props jsonb not null,
+    created_at timestamptz not null default now()
+  )`,
 ];
 
 async function connect(): Promise<Db> {

@@ -1,6 +1,7 @@
 import { leadSchema } from "@/lib/leads";
 import { getDb } from "@/lib/server/db";
 import { sendReportEmail } from "@/lib/server/email";
+import { track } from "@/lib/server/events";
 import { fail, readJson } from "@/lib/server/http";
 import { allow, clientKey, hash } from "@/lib/server/limits";
 import { loadReport } from "@/lib/server/reports";
@@ -29,6 +30,7 @@ export async function POST(req: Request) {
          spend_band = coalesce(excluded.spend_band, leads.spend_band)`,
       [lead.reportId, lead.kind, lead.email, lead.company || null, lead.role || null, lead.spendBand ?? null, saved.report.monthlySavings],
     );
+    await track(db, { name: "lead_submitted", kind: lead.kind });
     return Response.json({ emailed: await sendReportEmail(lead.email, lead.kind, saved) }, { status: 201 });
   } catch (error) {
     console.error("leads: save failed", error instanceof Error ? error.message : "unknown");

@@ -99,7 +99,7 @@ export default async function ReportPage({ params }: Props) {
       </div>
       <div className="row between no-print" style={{ marginTop: "1.25rem" }}>
         <Share url={`${SITE_URL}/r/${id}`} text={shareText(report)} />
-        <Link href="/#start">Check your own bill</Link>
+        <Link href={`/?from=${id}#start`}>Check your own bill</Link>
       </div>
 
       {report.verdict === "large" && (

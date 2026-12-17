@@ -5,6 +5,7 @@ import { QUALITIES, TASKS, type Quality, type TaskType } from "@/lib/catalog/tie
 import type { InferableField } from "@/lib/intake/schema";
 import { cachesByDefault } from "@/lib/workload";
 import type { DraftItem, DraftLine } from "./draft-store";
+import { track } from "./track";
 
 interface Props {
   item: DraftItem;
@@ -27,8 +28,10 @@ const providers = Object.keys(PROVIDERS) as ProviderId[];
 export function LineEditor({ item, index, errors, onChange, onRemove }: Props) {
   const { line, inferred } = item;
   const id = (name: string) => `line-${item.key}-${name}`;
-  const set = (patch: Partial<DraftLine>, field?: InferableField) =>
+  const set = (patch: Partial<DraftLine>, field?: InferableField) => {
+    if (field && inferred.includes(field)) track({ name: "estimate_edited", field });
     onChange({ ...item, line: { ...line, ...patch }, inferred: inferred.filter((f) => f !== field) });
+  };
   const label = (name: InferableField, text: string) => (
     <label htmlFor={id(name)}>
       {text}
