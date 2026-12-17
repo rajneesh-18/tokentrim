@@ -15,11 +15,11 @@ Assumptions made today:
 - "Save the report" means emailing the link. The report itself is saved as soon as it is created, so that it has a URL.
 
 ## Day 2 — 2026-12-17
-**Hours worked:**
-**Shipped today:**
-**Learned:**
-**Stuck on:**
-**Tomorrow:**
+**Hours worked:** <!-- TODO: your real hours -->
+**Shipped today:** The five usage events planned in METRICS.md, with no personal data: form started, intake result, report created, lead submitted, and estimate edited. Report links now carry the report they came from, so we can see if sharing brings anyone in. Contacted founders for customer conversations, and one has confirmed they use LLM APIs.
+**Learned:** The "Check your own bill" link on reports had no way to show where a visitor came from, so the sharing loop could not have been measured.
+**Stuck on:** Report emails. They need a Resend key and a verified domain, so leads are saved but no email goes out yet.
+**Tomorrow:** Hold the first customer conversation and turn on report emails.
 
 ## Day 3 — 2026-12-18
 **Hours worked:**
