@@ -58,6 +58,16 @@ These run against an embedded Postgres, so they test the real SQL.
 | refuses events that carry anything extra, such as an email | No personal data |
 | stores bands that line up with the report's $50 and $1,000 thresholds | Exact bills are not stored |
 
+## `tests/email.test.ts`: the report email
+
+The provider is replaced with a stand-in, so these tests send nothing.
+
+| Test | What it covers |
+| --- | --- |
+| links to the report in both the plain and the HTML version | Email contents |
+| does not call the provider when email is not set up | Running without a key |
+| reports a refusal or a timeout as not sent, without logging the address | Honest failure and privacy |
+
 ## `tests/docs.test.ts`: documents match the code
 
 | Test | What it covers |
