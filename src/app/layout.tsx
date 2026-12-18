@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={font.variable}>
+    <html lang="en" data-scroll-behavior="smooth" className={font.variable}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <header className="site-header wrap">
