@@ -22,11 +22,11 @@ Assumptions made today:
 **Tomorrow:** Hold the first customer conversation and turn on report emails.
 
 ## Day 3 — 2026-12-18
-**Hours worked:**
-**Shipped today:**
-**Learned:**
-**Stuck on:**
-**Tomorrow:**
+**Hours worked:** <!-- TODO: your real hours -->
+**Shipped today:** An HTML version of the report email next to the plain text one, and tests for it: the report link, running without a key, and a provider that refuses or times out. Also fixed a Next.js warning about smooth scrolling between pages.
+**Learned:** Adding Resend through Vercel needs a domain you own, even on the free plan. Resend's shared test address only delivers to the account owner, so it would not work for real visitors.
+**Stuck on:** There is no domain yet, so the email is tested against a stand-in and has not been sent for real.
+**Tomorrow:** Get a domain, send the first real report email, and hold a customer conversation.
 
 ## Day 4 — 2026-12-19
 **Hours worked:**
