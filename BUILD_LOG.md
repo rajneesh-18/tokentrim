@@ -29,11 +29,11 @@ Assumptions made today:
 **Tomorrow:** Get a domain, send the first real report email, and hold a customer conversation.
 
 ## Day 4 — 2026-12-19
-**Hours worked:**
-**Shipped today:**
-**Learned:**
-**Stuck on:**
-**Tomorrow:**
+**Hours worked:** <!-- TODO: your real hours -->
+**Shipped today:** Usage CSV import. The file is read in the browser, totals are scaled to a 30-day month, and anything the file does not say is marked as an estimate. Posted publicly on X to find people to interview, and got a first reply from someone who used LLM APIs in a project that is now archived.
+**Learned:** OpenAI and Anthropic both offer CSV exports but do not document the column names, so the import accepts several names and says so when it cannot find them.
+**Stuck on:** The import has only been tested on files I wrote, not on a real export. Customer conversations are slow: messages are seen but few people answer.
+**Tomorrow:** Finish the customer conversations, try the import with a real export, and turn on email if the domain is ready.
 
 ## Day 5 — 2026-12-20
 **Hours worked:**
