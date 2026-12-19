@@ -1,6 +1,6 @@
 # Unit economics
 
-Every input here is an assumption. None is measured yet.
+Every input is an assumption, not a measurement.
 
 ## What a customer is worth
 
@@ -15,7 +15,7 @@ Every input here is an assumption. None is measured yet.
 
 Margin is thin because Meterline resells capacity. It must buy at about 32% off list to sell at 20% off and keep 15%.
 
-The tool also shrinks what Meterline sells. A company paying $30,000 a month that cuts 60% is a $12,000 customer. That is why the figure above is spend after the changes.
+The tool also shrinks what Meterline sells. A company paying $30,000 a month that cuts 60% is a $12,000 customer. So the figure above is spend after the changes.
 
 ## The funnel
 
@@ -52,7 +52,7 @@ Break-even is 6,541 / 32,497 = **0.2 customers per 1,000 reports**. The plan has
 - only 1 in 120 qualified reports books a call, instead of 1 in 10, or
 - only 1 in 60 calls becomes a customer, instead of 1 in 5.
 
-Volume is the harder part.
+Volume is harder.
 
 ## What $1M ARR in 18 months would take
 
@@ -70,4 +70,4 @@ ARR flatters a reseller. Nine customers give $1M in revenue and about $150,000 i
 
 ## What I would check first
 
-The 12% qualification rate and the 10% booking rate, in that order. Both can be read from the first 500 reports, before anyone signs.
+The 12% qualification rate, then the 10% booking rate. The first 500 reports will show both.
