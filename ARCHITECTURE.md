@@ -62,6 +62,10 @@ Assumptions shown to the user: 90% of repeated tokens hit the cache, a new model
 - **Postgres.** The spend cap needs an atomic "add this only if it stays under the limit", which is one SQL statement. Neon runs it in production, and an embedded build of the same database runs it in tests.
 - **Plain CSS.** There are two pages. A component library would add weight to the page people judge on a phone.
 
+## Importing a usage CSV
+
+The file is read in the browser and never sent to the server. OpenAI and Anthropic do not document the headers of their console exports, so `src/lib/usage-csv.ts` accepts several names for each column, including those in the providers' usage APIs. It has been tested on files written to match those names, not yet on a real export. If the columns are missing, it says so. Models without a price in the catalog are listed, not swapped for a similar one. If the file has no request count, we assume 5,000 input tokens per request and mark the result as an estimate. The token totals, which set the cost, do not change.
+
 ## Keeping LLM cost and latency bounded
 
 | Bound | Value |

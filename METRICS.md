@@ -32,4 +32,4 @@ These were added on day 2. Amounts are stored in bands and the referrer as a hos
 
 - **After 500 reports, fewer than 5% are qualified.** The plan assumes 12%. At 5%, the audience does not have Meterline's problem, and I would stop general launches and only do direct outreach.
 - **After 50 qualified reports, fewer than 2 calls.** The savings are real but people do not want a sales call to get them. I would replace the call with self-serve gateway signup.
-- **Form completion under 15% with the description box working.** People cannot describe their usage even in words. I would build CSV import from provider consoles next, since the real numbers are already there.
+- **Form completion under 15% with the description box working.** People cannot describe their usage even in words. CSV import from provider consoles is there as a second route, so I would move it above the box.

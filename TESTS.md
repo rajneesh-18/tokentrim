@@ -68,6 +68,17 @@ The provider is replaced with a stand-in, so these tests send nothing.
 | does not call the provider when email is not set up | Running without a key |
 | reports a refusal or a timeout as not sent, without logging the address | Honest failure and privacy |
 
+## `tests/usage-csv.test.ts`: importing usage files
+
+| Test | What it covers |
+| --- | --- |
+| reads quoted cells, a byte order mark, and Windows line endings | CSV parsing |
+| adds up days per model and scales them to 30 days | Totals, dates, and batch share |
+| keeps the same cost when the file has no request count, and marks the estimate | Missing columns |
+| turns cached tokens back into a repeated share, with caching already in use | No double-counted caching |
+| names models it has no price for instead of swapping in a similar one | Unknown models |
+| explains a cost export, an empty file, and a file with no usage | Clear errors |
+
 ## `tests/docs.test.ts`: documents match the code
 
 | Test | What it covers |

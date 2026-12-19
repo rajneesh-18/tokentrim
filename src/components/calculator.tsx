@@ -2,10 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { PROVIDERS, type ProviderId } from "@/lib/catalog/models";
+import { getModel, PROVIDERS, type ProviderId } from "@/lib/catalog/models";
 import { TASKS } from "@/lib/catalog/tiers";
 import { visitSource } from "@/lib/events";
 import { MAX_DESCRIPTION, type IntakeLine } from "@/lib/intake/schema";
+import { importUsage, MAX_CSV_BYTES } from "@/lib/usage-csv";
 import { MAX_LINES, workloadSchema } from "@/lib/workload";
 import { newItem, updateDraft, useDraft, type DraftItem } from "./draft-store";
 import { LineEditor } from "./line-editor";
@@ -67,6 +68,33 @@ export function Calculator() {
     }
   }
 
+  async function readCsv(event: React.ChangeEvent<HTMLInputElement>) {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    const result = file.size > MAX_CSV_BYTES
+      ? { ok: false as const, error: "That file is over 5 MB. Export a shorter period and try again." }
+      : importUsage(await file.text().catch(() => ""));
+    // Lets the same file be picked again after it is fixed.
+    input.value = "";
+    if (result.ok) {
+      const { lines, days, unknownModels, dropped } = result;
+      updateDraft((d) => ({ ...d, items: lines.map((l) => newItem(getModel(l.line.modelId).name, l.line, l.inferred)) }));
+      setErrors(new Set());
+      setIntakeNote({
+        ok: true,
+        text: [
+          `We read ${lines.length} ${lines.length === 1 ? "model" : "models"} from your file.`,
+          days ? `It covers ${days} ${days === 1 ? "day" : "days"}, scaled to a 30-day month.` : "It has no dates, so we treated it as one month.",
+          unknownModels.length > 0 && `Left out because we have no price for them: ${unknownModels.slice(0, 5).join(", ")}${unknownModels.length > 5 ? ` and ${unknownModels.length - 5} more` : ""}.`,
+          dropped > 0 && `Only the ${MAX_LINES} busiest models are shown.`,
+          'Set the task for each one, and check the values marked "Our estimate".',
+        ].filter(Boolean).join(" "),
+      });
+    } else setIntakeNote({ ok: false, text: result.error });
+    review.current?.focus();
+  }
+
   async function createReport(event: React.FormEvent) {
     event.preventDefault();
     const parsed = workloadSchema.safeParse({ lines: draft.items.map((i) => i.line), excludedProviders: draft.excludedProviders });
@@ -121,6 +149,13 @@ export function Calculator() {
         <div className="row">
           <button className="btn" disabled={busy !== null}>{busy === "intake" ? "Reading..." : "Fill in the form for me"}</button>
           <button type="button" className="link" onClick={() => updateDraft((d) => ({ ...d, description: EXAMPLE }))}>Use the example</button>
+        </div>
+        <div className="field">
+          <label htmlFor="usage-csv">Or import a usage CSV</label>
+          <span className="hint" id="usage-csv-hint">
+            Export usage data by model from the OpenAI or Anthropic console. The file is read in your browser and never uploaded.
+          </span>
+          <input id="usage-csv" type="file" accept=".csv,text/csv" aria-describedby="usage-csv-hint" disabled={busy !== null} onChange={readCsv} />
         </div>
       </form>
 
