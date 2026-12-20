@@ -110,6 +110,17 @@ describe("recommendations", () => {
     expect(r.monthlySavings).toBeCloseTo(r.currentCost - r.optimisedCost);
   });
 
+  it("never says to keep a model that is about to shut down", () => {
+    // Too little to save for a normal switch, but this one has to happen anyway.
+    const small = optimiseLine(line({ modelId: "gpt-4o", requestsPerMonth: 2000, inputTokens: 1000, outputTokens: 100 }));
+    expect(small.targetModelId).not.toBe("gpt-4o");
+    // Nothing frontier is cheaper than GPT-4o mini, so there is no saving to claim, only a move to plan.
+    const dearer = optimiseLine(line({ modelId: "gpt-4o-mini", quality: "frontier", allowRouting: true }));
+    expect(dearer.savings).toBeCloseTo(0);
+    expect(dearer.changes[0]).toMatch(/^Plan a move to .+ before 14 January 2027$/);
+    expect(dearer.options.find((o) => o.recommended)?.modelId).not.toBe("gpt-4o-mini");
+  });
+
   it("never recommends a model that costs more, across a spread of inputs", () => {
     for (const modelId of ["gpt-4o-mini", "deepseek-flash", "claude-fable-5.2", "ministral-3-3b"])
       for (const task of ["classification", "code", "rag"] as const)

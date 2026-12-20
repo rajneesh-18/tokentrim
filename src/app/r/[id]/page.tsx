@@ -8,7 +8,7 @@ import { getModel, PROVIDERS } from "@/lib/catalog/models";
 import { QUALITIES, TASKS, tierName } from "@/lib/catalog/tiers";
 import { CACHE_HIT_RATE } from "@/lib/engine/cost";
 import { EASY_SHARE, prefixTooShort, type LineResult, type Report } from "@/lib/engine/optimize";
-import { count, percent, rate, usd } from "@/lib/format";
+import { count, day, percent, rate, usd } from "@/lib/format";
 import { loadReport } from "@/lib/server/reports";
 import { SITE_URL } from "@/lib/site";
 
@@ -51,6 +51,9 @@ function Line({ result, index }: { result: LineResult; index: number }) {
         <div><dt>Saves</dt><dd className="saving">{usd(result.savings)}</dd></div>
       </dl>
       <p>{result.reason}</p>
+      {current.retires && (
+        <p className="notice small" style={{ marginTop: "0.75rem" }}>{PROVIDERS[current.provider].name} shuts {current.name} down on {day(current.retires.on)}, so this workload has to move by then. <a href={current.retires.url}>See the announcement</a>.</p>
+      )}
       {prefixTooShort(target.id, line) && (
         <p className="muted small">We did not count caching: {target.cache ? `the repeated part is shorter than the ${count(target.cache.minTokens)} tokens we require for ${target.name}` : `${target.name} has no cached price`}.</p>
       )}
@@ -82,6 +85,7 @@ export default async function ReportPage({ params }: Props) {
   if (!saved) notFound();
   const { report, id, pricesCheckedOn } = saved;
   const efficient = report.verdict === "efficient";
+  const retiring = report.lines.some((l) => getModel(l.line.modelId).retires);
   const routed = report.lines.filter((l) => l.routedModelId);
   const notes = [...new Set(report.lines.map((l) => getModel(l.targetModelId)).filter((m) => m.note).map((m) => `${m.name}: ${m.note}`))];
 
@@ -116,7 +120,7 @@ export default async function ReportPage({ params }: Props) {
       {efficient && (
         <section className="panel grid">
           <div className="stack">
-            <h2>Nothing here needs fixing</h2>
+            <h2>{retiring ? "Little to save, but one thing to plan" : "Nothing here needs fixing"}</h2>
             <p>The changes we found are worth {usd(report.monthlySavings)} a month, which probably costs more in engineering time than it saves. Prices move often, so it is worth checking again when they do.</p>
           </div>
           <LeadForm reportId={id} kind="price_alert" button="Tell me when prices drop for my stack" done="You are on the list." />

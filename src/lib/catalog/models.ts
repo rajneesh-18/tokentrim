@@ -101,6 +101,8 @@ export interface Model {
   /** Fraction of list price paid for deferrable work. Absent means no batch discount. */
   deferredMultiplier?: number;
   note?: string;
+  /** Shutdown date announced by the provider, with the page that says so. */
+  retires?: { on: string; url: string };
   benchmarks?: Benchmarks;
 }
 
@@ -114,6 +116,7 @@ const deepseekCache: CacheRules = { minTokens: 1024, automatic: true, stacksWith
 const hostedCache: CacheRules = { minTokens: 1024, automatic: true, stacksWithBatch: false };
 
 const M = 1_000_000;
+const GPT4_RETIRES = { on: "2027-01-14", url: "https://developers.openai.com/api/docs/deprecations" };
 const DEEPSEEK_NOTE = "Peak list price. Weekday off-peak hours and weekends cost half, which we treat as the deferral discount.";
 
 export const MODELS: readonly Model[] = [
@@ -164,16 +167,19 @@ export const MODELS: readonly Model[] = [
   },
   {
     id: "gpt-4.1", provider: "openai", name: "GPT-4.1", currentOnly: true, context: M,
+    retires: GPT4_RETIRES,
     rates: { input: 2, output: 8, cacheRead: 0.5 },
     cache: { ...openaiAutoCache, stacksWithBatch: false }, deferredMultiplier: 0.5,
   },
   {
     id: "gpt-4o", provider: "openai", name: "GPT-4o", currentOnly: true, context: 128_000,
+    retires: GPT4_RETIRES,
     rates: { input: 2.5, output: 10, cacheRead: 1.25 },
     cache: { ...openaiAutoCache, stacksWithBatch: false }, deferredMultiplier: 0.5,
   },
   {
     id: "gpt-4o-mini", provider: "openai", name: "GPT-4o mini", currentOnly: true, context: 128_000,
+    retires: GPT4_RETIRES,
     rates: { input: 0.15, output: 0.6, cacheRead: 0.075 },
     cache: { ...openaiAutoCache, stacksWithBatch: false }, deferredMultiplier: 0.5,
   },

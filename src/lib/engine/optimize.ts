@@ -1,5 +1,6 @@
 import { getModel, MODELS, PROVIDERS, type Model } from "../catalog/models.ts";
 import { TASKS, tierFor, tierName, WORST_TIER, type TaskType, type Tier } from "../catalog/tiers.ts";
+import { day, usd } from "../format.ts";
 import type { Workload, WorkloadLine } from "../workload.ts";
 import { canCache, monthlyCost, type LeverState } from "./cost.ts";
 
@@ -149,6 +150,7 @@ function pickBest(plans: Plan[], line: WorkloadLine, current: Model): Plan | nul
 }
 
 function tradeOff(model: Model, current: Model, line: WorkloadLine): string {
+  if (model.id === current.id && current.retires) return `Shuts down on ${day(current.retires.on)}.`;
   if (model.id === current.id) return "No migration and no change in quality.";
   const parts: string[] = [];
   const a = model.benchmarks?.intelligence;
@@ -164,12 +166,13 @@ function tradeOff(model: Model, current: Model, line: WorkloadLine): string {
   return `${parts.join("; ")}.`;
 }
 
-function chooseOptions(plans: Plan[], best: Plan, line: WorkloadLine, current: Model): ModelOption[] {
+function chooseOptions(plans: Plan[], best: Plan, successor: Plan | null, line: WorkloadLine, current: Model): ModelOption[] {
   const byCost = [...plans].sort((a, b) => a.cost - b.cost);
   const chosen: Plan[] = [best];
   const add = (p: Plan | undefined) => {
     if (p && chosen.length < 3 && !chosen.some((c) => c.target.id === p.target.id)) chosen.push(p);
   };
+  add(successor ?? undefined);
   // The three choices a buyer weighs: cheapest, least migration, highest quality for less.
   add(byCost.find((p) => p.target.provider === current.provider));
   add(
@@ -185,11 +188,11 @@ function chooseOptions(plans: Plan[], best: Plan, line: WorkloadLine, current: M
       tier: tierFor(p.target, line.task),
       monthlyCost: p.cost,
       tradeOff: tradeOff(p.target, current, line),
-      recommended: p.target.id === best.target.id,
+      recommended: p.target.id === (successor ?? best).target.id,
     }));
 }
 
-function explain(plan: Plan, current: Model, line: WorkloadLine): { changes: string[]; reason: string } {
+function explain(plan: Plan, successor: Plan | null, current: Model, line: WorkloadLine): { changes: string[]; reason: string } {
   const { target, routed, levers } = plan;
   const changes: string[] = [];
   if (target.id !== current.id) changes.push(`Move to ${target.name}`);
@@ -198,6 +201,14 @@ function explain(plan: Plan, current: Model, line: WorkloadLine): { changes: str
   if (levers.batch > 0) changes.push(target.provider === "deepseek" ? "Run deferrable requests off-peak" : "Send deferrable requests through batch");
 
   const task = TASKS[line.task].toLowerCase();
+  if (current.retires && target.id === current.id) {
+    const date = day(current.retires.on);
+    changes.unshift(`Plan a move${successor ? ` to ${successor.target.name}` : ""} before ${date}`);
+    const next = successor
+      ? `${successor.target.name} is the best match we found for ${task}, at about ${usd(successor.cost)} a month.`
+      : `We found no model that meets your ${task} requirement, so look at the rules you set.`;
+    return { changes, reason: `${PROVIDERS[current.provider].name} shuts ${current.name} down on ${date}. Nothing that fits is cheaper. ${next}` };
+  }
   if (changes.length === 0) return { changes: ["Keep it as it is"], reason: `We found no change worth making: nothing that meets your ${task} requirement is meaningfully cheaper.` };
   const top = LEVERS.reduce((a, b) => (levers[b] > levers[a] ? b : a));
   const reasons: Record<Lever, string> = {
@@ -215,17 +226,21 @@ export function optimiseLine(line: WorkloadLine, excluded: ReadonlySet<string> =
   const small = line.allowRouting ? cheapest(eligibleModels(line, 3, excluded), line) : null;
   const planFor = (target: Model) => buildPlan(current, target, small && small.id !== target.id ? small : null, line);
 
-  const stay = planFor(current);
+  // Work on a model that is closing is wasted, so price it as it is today.
+  const stay = current.retires ? buildPlan(current, current, null, line) : planFor(current);
   const candidates = eligibleModels(line, WORST_TIER[line.quality], excluded)
     .filter((m) => m.id !== current.id)
     .map(planFor);
   // A switch must be cheaper before any other lever is credited, and worth the work after all of them.
+  // When the provider is closing the model, the work has to be done anyway, so any saving counts.
   const worthwhile = candidates.filter(
     (p) =>
       p.levers.downgrade > 0 &&
-      stay.cost - p.cost >= Math.max(MIN_SWITCH_SAVING.usd, stay.cost * MIN_SWITCH_SAVING.share),
+      (current.retires ? p.cost < stay.cost : stay.cost - p.cost >= Math.max(MIN_SWITCH_SAVING.usd, stay.cost * MIN_SWITCH_SAVING.share)),
   );
   const best = pickBest(worthwhile, line, current) ?? stay;
+  // Staying is not an option for long when the provider has announced a shutdown.
+  const successor = best === stay && current.retires ? pickBest(candidates, line, current) : null;
   return {
     line,
     currentCost,
@@ -234,8 +249,8 @@ export function optimiseLine(line: WorkloadLine, excluded: ReadonlySet<string> =
     targetModelId: best.target.id,
     routedModelId: best.routed?.id ?? null,
     levers: best.levers,
-    ...explain(best, current, line),
-    options: chooseOptions(best === stay ? [stay, ...candidates] : candidates, best, line, current),
+    ...explain(best, successor, current, line),
+    options: chooseOptions(best === stay ? [stay, ...candidates] : candidates, best, successor, line, current),
   };
 }
 

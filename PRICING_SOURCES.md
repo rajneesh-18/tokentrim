@@ -29,10 +29,13 @@ Meterline's committed-capacity price is a flat 20% off list, as the assignment b
 - Prompt caching (GPT-5.4 mini): write no surcharge (input price) / read $0.075 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
 - GPT-4.1: input $2 / output $8 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
 - Prompt caching (GPT-4.1): write no surcharge (input price) / read $0.5 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
+- GPT-4.1 shuts down on 2027-01-14 — https://developers.openai.com/api/docs/deprecations — checked 2026-12-20
 - GPT-4o: input $2.5 / output $10 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
 - Prompt caching (GPT-4o): write no surcharge (input price) / read $1.25 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
+- GPT-4o shuts down on 2027-01-14 — https://developers.openai.com/api/docs/deprecations — checked 2026-12-20
 - GPT-4o mini: input $0.15 / output $0.6 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
 - Prompt caching (GPT-4o mini): write no surcharge (input price) / read $0.075 per 1M tokens — https://developers.openai.com/api/docs/pricing — checked 2026-12-16
+- GPT-4o mini shuts down on 2027-01-14 — https://developers.openai.com/api/docs/deprecations — checked 2026-12-20
 - Caching rules: https://developers.openai.com/api/docs/guides/prompt-caching — checked 2026-12-16
 - Batch rules: https://developers.openai.com/api/docs/pricing — checked 2026-12-16
 

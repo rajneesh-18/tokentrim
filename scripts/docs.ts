@@ -56,6 +56,7 @@ export function pricingDoc(): string {
           ? [`- ${m.name}, prompts over ${m.longPrompt.above.toLocaleString("en-US")} tokens: input ${money(m.longPrompt.rates.input)} / output ${money(m.longPrompt.rates.output)} / cache read ${money(m.longPrompt.rates.cacheRead ?? 0)} per 1M tokens — ${p.pricingUrl} — ${checked}`]
           : []),
         cacheLine(m),
+        ...(m.retires ? [`- ${m.name} shuts down on ${m.retires.on} — ${m.retires.url} — checked 2026-12-20`] : []),
       ]),
       `- Caching rules: ${p.cachingUrl} — ${checked}`,
       `- Batch rules: ${p.batchUrl} — ${checked}`,

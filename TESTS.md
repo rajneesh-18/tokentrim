@@ -21,6 +21,7 @@ CI runs lint, type-check, tests, and a build on every push to `main`.
 | says an efficient setup is efficient | No invented savings |
 | does not credit caching or batch that is already in use | No invented savings |
 | keeps Meterline's 20% out of the headline | Committed capacity is separate |
+| never says to keep a model that is about to shut down | GPT-4o and GPT-4.1 close on 14 January 2027 |
 | never recommends a model that costs more, across a spread of inputs | 48 combinations |
 
 ## `tests/intake.test.ts`: LLM output and the LLM call
@@ -37,6 +38,7 @@ CI runs lint, type-check, tests, and a build on every push to `main`.
 | reads the number formats people type | 40k, 1.2m, 200,000, 3 million |
 | returns lines on success | Client, with a stand-in for the provider |
 | falls back on invalid output, provider errors, and timeouts | All three failures |
+| uses the backup model once when out of quota, and never after other errors | Running out of free quota |
 | is off without a key, and has a small known worst-case cost | AI-off mode and cost bound |
 
 ## `tests/limits.test.ts`: abuse protection
