@@ -5,6 +5,8 @@ export interface LlmConfig {
   apiKey: string;
   baseUrl: string;
   model: string;
+  /** Tried once if the first model is out of quota. Must not cost more than `model`, or the cap is wrong. */
+  backupModel?: string;
   inputPrice: number;
   outputPrice: number;
 }
@@ -17,12 +19,17 @@ const price = (value: string | undefined, fallback: number) => {
   return value && Number.isFinite(n) && n > 0 ? n : fallback;
 };
 
+const GEMINI = "https://generativelanguage.googleapis.com/v1beta/openai";
+
 export function llmConfig(env: Record<string, string | undefined> = process.env): LlmConfig | null {
   if (!env.LLM_API_KEY) return null;
+  const baseUrl = (env.LLM_BASE_URL || GEMINI).replace(/\/$/, "");
+  const model = env.LLM_MODEL || "gemini-3.5-flash-lite";
   return {
     apiKey: env.LLM_API_KEY,
-    baseUrl: (env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/$/, ""),
-    model: env.LLM_MODEL || "gemini-3.5-flash-lite",
+    baseUrl,
+    model,
+    backupModel: env.LLM_BACKUP_MODEL || (baseUrl === GEMINI && model === "gemini-3.5-flash-lite" ? "gemini-3.1-flash-lite" : undefined),
     inputPrice: price(env.LLM_INPUT_PRICE, 0.3),
     outputPrice: price(env.LLM_OUTPUT_PRICE, 2.5),
   };
@@ -41,15 +48,20 @@ export function worstCaseCost(config: LlmConfig, description: string): number {
 
 export type IntakeResult = { ok: true; lines: IntakeLine[] } | { ok: false; reason: "unavailable" | "invalid" };
 
-/** One attempt, no retries: the manual form is a better fallback than a slow second try. */
+/**
+ * No retries on errors or timeouts: the manual form is a better fallback than a
+ * slow second try. The exception is 429. It comes back at once and is not billed,
+ * so one call to the backup model stays inside the time limit and the reservation.
+ */
 export async function runIntake(config: LlmConfig, description: string, fetcher: typeof fetch = fetch): Promise<IntakeResult> {
   try {
-    const res = await fetcher(`${config.baseUrl}/chat/completions`, {
+    const signal = AbortSignal.timeout(TIMEOUT_MS);
+    const ask = (model: string) => fetcher(`${config.baseUrl}/chat/completions`, {
       method: "POST",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal,
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.apiKey}` },
       body: JSON.stringify({
-        model: config.model,
+        model,
         max_completion_tokens: MAX_OUTPUT_TOKENS,
         reasoning_effort: "low",
         messages: [
@@ -59,6 +71,11 @@ export async function runIntake(config: LlmConfig, description: string, fetcher:
         response_format: { type: "json_schema", json_schema: { name: "workload", strict: true, schema: INTAKE_JSON_SCHEMA } },
       }),
     });
+    let res = await ask(config.model);
+    if (res.status === 429 && config.backupModel) {
+      console.error("intake: out of quota, using the backup model");
+      res = await ask(config.backupModel);
+    }
     if (!res.ok) {
       console.error("intake: provider returned", res.status);
       return { ok: false, reason: "unavailable" };

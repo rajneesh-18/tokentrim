@@ -5,7 +5,7 @@ There is one LLM call in the product: turning a plain-English description into w
 ## Settings
 
 - Endpoint: any OpenAI-compatible `/chat/completions` with JSON schema output. The default is Gemini 3.5 Flash-Lite through Google's OpenAI-compatible endpoint.
-- Reasoning effort low, at most 3,000 output tokens, 12-second timeout, no retries.
+- Reasoning effort low, at most 3,000 output tokens, 12-second timeout. One call, plus one to a backup model (`gemini-3.1-flash-lite`) if the first is out of quota.
 
 ## System prompt
 

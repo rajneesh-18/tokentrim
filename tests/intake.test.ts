@@ -73,6 +73,18 @@ describe("calling the model", () => {
     expect(await runIntake(config, text, timeout)).toEqual({ ok: false, reason: "unavailable" });
   });
 
+  it("uses the backup model once when out of quota, and never after other errors", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const withBackup = { ...config, backupModel: "backup" };
+    const modelsTried = async (status: number) => {
+      const fetcher = vi.fn<typeof fetch>(async () => new Response("", { status }));
+      await runIntake(withBackup, text, fetcher);
+      return fetcher.mock.calls.map(([, init]) => JSON.parse(String(init?.body)).model as string);
+    };
+    expect(await modelsTried(429)).toEqual([config.model, "backup"]);
+    expect(await modelsTried(500)).toEqual([config.model]);
+  });
+
   it("is off without a key, and has a small known worst-case cost", () => {
     expect(llmConfig({})).toBeNull();
     const cost = worstCaseCost(config, "x".repeat(1500));
