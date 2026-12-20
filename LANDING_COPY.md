@@ -28,7 +28,7 @@ The live page shows a worked example in this spot, calculated by the same engine
 ## FAQ
 
 **Is my data stored?**
-We store the numbers you enter (models, volumes, and results) so your report has a link. The text you type in the description box goes to Google's Gemini API to be turned into form fields. We do not save it, but Google may keep it and use it to improve its products, so leave out anything confidential. We also count anonymous events, such as a form being started and which site you came from. Your email and company name are stored only if you submit them, and they never appear on the shared page.
+We store the numbers you enter (models, volumes, and results) so your report has a link. The text you type in the description box goes to Google's Gemini API to be turned into form fields. We do not save it, but Google may keep it and use it to improve its products, so leave out anything confidential. A usage CSV is read in your browser and never uploaded. We also count anonymous events, such as a form being started and which site you came from. Your email and company name are stored only if you submit them, and they never appear on the shared page.
 
 **How accurate is this?**
 The arithmetic uses list prices we checked on the date shown in your report. The result is only as good as your token counts, and it assumes a new model writes about as many tokens as your current one. Treat it as a shortlist, then test the recommended model on 100 of your own requests before you switch.

@@ -72,7 +72,7 @@ The file is read in the browser and never sent to the server. OpenAI and Anthrop
 | --- | --- |
 | Description length | 1,500 characters |
 | Output tokens | 3,000 |
-| Timeout | 12 seconds, no retries |
+| Timeout | 12 seconds in total. The only second call is to a backup model when the first is out of quota |
 | Per IP | 10 descriptions an hour |
 | Per day, all visitors | $3 by default, never above $5 |
 

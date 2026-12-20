@@ -1,6 +1,6 @@
 # Tokentrim
 
-Tokentrim is a free web app that finds the waste in an LLM bill. An engineer or founder describes what they run, checks the numbers, and gets a shareable report: what they pay now, which cheaper models would do the job, and what caching, batching, and routing would save. It is a lead-generation tool for Meterline, a fictional company that sells discounted LLM capacity.
+Tokentrim is a free web app that finds the waste in an LLM bill. An engineer or founder describes what they run or imports a usage CSV, checks the numbers, and gets a shareable report: what they pay now, which cheaper models would do the job, and what caching, batching, and routing would save. It is a lead-generation tool for Meterline, a fictional company that sells discounted LLM capacity.
 
 - **Live app:** https://tokentrim-mu-sandy.vercel.app
 - **Demo video:** [docs/demo.mp4](docs/demo.mp4) (79 seconds, captioned)
@@ -45,6 +45,7 @@ npm run docs:pricing  # regenerate PRICING_SOURCES.md and MODEL_TIERS.md after e
 | `DATABASE_URL` | Production | Any Postgres. Tables are created on first use. |
 | `LLM_API_KEY` | Description box | A Gemini key from Google AI Studio. Without it, people use the manual form. On the free tier, Google may use the text to improve its products. |
 | `LLM_BASE_URL`, `LLM_MODEL` | Description box | Any OpenAI-compatible endpoint with JSON schema output. Defaults to Gemini and `gemini-3.5-flash-lite`. |
+| `LLM_BACKUP_MODEL` | Description box | Used once when the main model is out of quota. It must not cost more than `LLM_MODEL`. |
 | `LLM_INPUT_PRICE`, `LLM_OUTPUT_PRICE` | Spend cap | USD per 1M tokens. Change these when you change the model, or the cap will be wrong. |
 | `LLM_DAILY_CAP_USD` | Spend cap | Defaults to 3. Code clamps it to 5. |
 | `RESEND_API_KEY`, `EMAIL_FROM` | Report emails | The sender domain must be verified in Resend. |

@@ -36,11 +36,11 @@ Assumptions made today:
 **Tomorrow:** Finish the customer conversations, try the import with a real export, and turn on email if the domain is ready.
 
 ## Day 5 — 2026-12-20
-**Hours worked:**
-**Shipped today:**
-**Learned:**
-**Stuck on:**
-**Tomorrow:**
+**Hours worked:** <!-- TODO: your real hours -->
+**Shipped today:** Compared the input and output prices of every model with the official pages, and all still match. Reports now warn when the current model is being shut down. The description box switches to a backup model when the first is out of free quota. New screenshots.
+**Learned:** OpenAI closes GPT-4o, GPT-4o mini, and GPT-4.1 on 14 January 2027. For small bills our report said "Keep it as it is" for these models, which was bad advice. The engine now always names a model to move to.
+**Stuck on:** Gemini's free tier allows 500 requests a day for the whole Google project, and it ran out today although the live app had used only one. The key needs a project of its own. Customer conversations are still not finished.
+**Tomorrow:** Finish the conversations and the retro, run one last check of the live site, and submit.
 
 ## Day 6 — 2026-12-21
 **Hours worked:**
